@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Label It: an object-labeling meme game</title>
+  <meta name="description" content="Make an AI-themed object-labeling meme, post it to the Padlet, and let the room guess your claim.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"></noscript>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="eyebrow">Brown Bag game</span>
+      <h1>Label It</h1>
+      <p class="tagline">Turn a photograph into a metaphor, one label at a time.</p>
+    </div>
+    <div class="timer" role="group" aria-label="Round timer">
+      <span class="timer-label">Round</span>
+      <output id="timerDisplay" class="timer-display" aria-live="off">5:00</output>
+      <button type="button" id="timerToggle" class="btn btn-small">Start</button>
+      <button type="button" id="timerReset" class="btn btn-small btn-ghost" aria-label="Reset timer">Reset</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="editor-col" aria-label="Meme editor">
+      <div class="deal-bar">
+        <button type="button" id="dealBtn" class="btn btn-primary btn-big">Deal a card</button>
+        <div class="topic-card" aria-live="polite">
+          <span class="eyebrow">Your topic</span>
+          <p id="topicText" class="topic-text">Press "Deal a card" to get a topic.</p>
+        </div>
+        <div class="deal-actions">
+          <button type="button" id="redrawTopic" class="btn btn-small btn-ghost">New topic</button>
+          <button type="button" id="redrawTemplate" class="btn btn-small btn-ghost">New template</button>
+        </div>
+      </div>
+
+      <div class="template-title">
+        <h2 id="templateName">Template</h2>
+        <span id="corpusBadge" class="badge" hidden>Also in the researchers' corpus</span>
+      </div>
+
+      <div class="stage-wrap">
+        <div id="stage" class="stage">
+          <img id="stageImg" alt="" draggable="false">
+          <div id="labelLayer" class="label-layer"></div>
+        </div>
+      </div>
+      <p class="hint">Drag labels onto people and objects. Select a label and use the arrow keys to nudge it. Labels only: no captions, that is the genre's rule.</p>
+
+      <div class="toolbar" role="toolbar" aria-label="Label tools">
+        <div class="seg" role="radiogroup" aria-label="Lettering style">
+          <button type="button" class="seg-btn" data-style="classic" role="radio" aria-checked="true">Classic</button>
+          <button type="button" class="seg-btn" data-style="plain" role="radio" aria-checked="false">Plain box</button>
+        </div>
+        <button type="button" id="addLabel" class="btn btn-small">Add label</button>
+        <button type="button" id="exampleBtn" class="btn btn-small btn-ghost">Show an example</button>
+        <button type="button" id="clearBtn" class="btn btn-small btn-ghost">Clear labels</button>
+      </div>
+    </section>
+
+    <aside class="panel-col">
+      <details id="howTo" class="panel">
+        <summary><span class="eyebrow">How to play</span></summary>
+        <p class="def">An <em>object-labeling meme</em> places short text labels directly on the people and things in a stock image, so that viewers read each figure as standing for something else and work out the claim the picture now makes (Scott, 2021; Know Your Meme, "Object Labeling").</p>
+        <ol class="steps">
+          <li><strong>Deal a card.</strong> You get a template and an AI topic.</li>
+          <li><strong>Label it.</strong> Labels only, on people and objects, no captions; that is the genre's rule.</li>
+          <li><strong>Write your intended claim</strong> privately below.</li>
+          <li><strong>Download or copy</strong> the image, then post it to the Padlet.</li>
+          <li><strong>The room comments</strong> with the claim they think your meme makes; then reveal yours.</li>
+        </ol>
+      </details>
+
+      <section class="panel" aria-labelledby="labelsHeading">
+        <h3 id="labelsHeading"><span class="eyebrow">Labels</span></h3>
+        <ul id="labelList" class="label-list"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="claimHeading">
+        <h3 id="claimHeading"><span class="eyebrow">Your intended claim (private)</span></h3>
+        <label for="claim" class="sr-only">Your intended claim</label>
+        <textarea id="claim" rows="3" placeholder="What is your meme saying? This is never drawn on the image."></textarea>
+        <button type="button" id="revealBtn" class="btn">Reveal</button>
+      </section>
+
+      <section class="panel" aria-labelledby="shareHeading">
+        <h3 id="shareHeading"><span class="eyebrow">Share</span></h3>
+        <div class="share-buttons">
+          <button type="button" id="downloadBtn" class="btn btn-primary">Download PNG</button>
+          <button type="button" id="copyBtn" class="btn">Copy image</button>
+          <a id="padletLink" class="btn" href="#" target="_blank" rel="noopener">Open Padlet</a>
+        </div>
+        <p id="shareMsg" class="share-msg" role="status" aria-live="polite"></p>
+        <figure class="qr">
+          <img src="assets/padlet-qr.png" alt="QR code linking to the session Padlet board" width="160" height="160">
+          <figcaption>Scan to open the Padlet</figcaption>
+        </figure>
+        <a id="slideshowLink" class="small-link" href="#" target="_blank" rel="noopener">Padlet slideshow (presenter)</a>
+      </section>
+    </aside>
+
+    <section class="gallery-col" aria-labelledby="galleryHeading">
+      <h3 id="galleryHeading"><span class="eyebrow">Or pick a template</span></h3>
+      <div id="gallery" class="gallery"></div>
+    </section>
+  </main>
+
+  <div id="reveal" class="reveal" hidden role="dialog" aria-modal="true" aria-label="Intended claim">
+    <p id="revealText" class="reveal-text"></p>
+    <p class="reveal-close">Click or press Esc to close</p>
+  </div>
+
+  <footer class="site-footer">
+    <p><strong>Credits.</strong> Blank templates from imgflip: <span id="creditLinks"></span>.
+      Genre background: <a href="https://knowyourmeme.com/memes/object-labeling" target="_blank" rel="noopener">Know Your Meme, "Object Labeling"</a>;
+      Scott, K. (2021), on object-labeling memes as multimodal metaphor and ad hoc concepts.
+      Templates are copyrighted images widely used as meme templates, included here for an educational activity.</p>
+    <p class="made">Made for the Brown Bag session · Daocheng Lin, Haley Greer, Abram Anders</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
